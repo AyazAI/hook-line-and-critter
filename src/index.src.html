@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hook, Line and Critter</title>
+<meta name="description" content="Draw a creature and get a crochet pattern for it, round by round, with every stitch counted.">
+<meta property="og:title" content="Hook, Line and Critter">
+<meta property="og:description" content="Draw a creature. Get the crochet pattern to make it as a stuffed toy.">
+<meta property="og:image" content="https://ayazai.github.io/hook-line-and-critter/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f2b21b'/%3E%3Cpath d='M5 12c8-4 14-4 22 1M3 18c9-4 17-3 25 2M7 25c6-3 12-3 17 0' fill='none' stroke='%23a86a00' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root { color-scheme: light; --lilac: #c9b4f4; --deep: #b79cf0; --ink: #2a1650; --paper: #fffdf7; --hot: #ff6a45; --soft: #6a5596; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--lilac); color: var(--ink); font: 16px/1.45 Hanken, system-ui, sans-serif; }
+h1, h2, h3, button, .tag { font-family: Grand, 'Trebuchet MS', sans-serif; }
+button, select, input { font-size: 16px; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; font-weight: 700; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+.btn { background: var(--ink); color: #fff; border-radius: 12px; min-height: 44px; padding: 2px 16px 0; }
+.btn.light { background: #fff; color: var(--ink); }
+.btn.hot { background: var(--hot); color: var(--ink); }
+main { display: grid; grid-template-columns: 336px minmax(0, 1fr) 380px; height: 100dvh; min-height: 640px; }
+#draw { padding: 22px 0 18px 22px; display: flex; flex-direction: column; gap: 10px; z-index: 1; }
+h1 { font-size: 35px; line-height: .98; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+#draw > p { margin: 0; }
+#page { position: relative; background: var(--paper); border-radius: 4px; box-shadow: 0 2px 0 #9b7fd8, 0 14px 26px #5a3a9c44; transform: rotate(-1deg); aspect-ratio: 1; }
+#sheet2d { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tool { background: #fff; border-radius: 11px; min-height: 44px; padding: 2px 10px 0; flex: 1 1 auto; font-weight: 600; }
+.tool[aria-pressed=true] { background: var(--ink); color: #fff; }
+.tool:disabled { opacity: .45; }
+#yarns { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+#yarns button { height: 34px; border-radius: 17px; box-shadow: inset 0 -5px 0 #0002; position: relative; }
+#yarns button[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 1px; }
+#yarnName { font-weight: 600; }
+#samples { display: flex; gap: 4px 12px; flex-wrap: wrap; }
+#samples button { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; min-height: 30px; }
+#stage { position: relative; overflow: hidden; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; display: block; }
+#stage canvas:active { cursor: grabbing; }
+#say { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); text-align: center; font: 600 17px Grand; pointer-events: none; width: 90%; }
+#bar { position: absolute; left: 16px; right: 16px; bottom: 18px; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+#now { background: #fff; border-radius: 18px; padding: 12px 14px 14px; width: min(100%, 520px); box-shadow: 0 10px 26px #5a3a9c44; }
+#now .big { font: 700 22px/1.2 Grand; margin: 2px 0 10px; }
+#now .row { justify-content: space-between; flex-wrap: nowrap; } #now .btn { flex: none; } #nowCount { text-align: center; }
+#now span { color: var(--soft); }
+#pattern { background: var(--paper); overflow-y: auto; padding: 22px 20px 40px; }
+#pattern h2 { font-size: 24px; margin: 0 0 2px; font-weight: 800; }
+#title { font: 800 26px Grand; border: 0; background: none; padding: 0; width: 100%; border-bottom: 2px dashed #cdbcf0; }
+#facts { margin: 8px 0 12px; }
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; margin: 12px 0; }
+.set label { font-size: 14px; font-weight: 600; display: block; }
+.set select { width: 100%; min-height: 44px; border-radius: 10px; border: 2px solid #ddd0f7; background: #fff; padding: 0 8px; margin-top: 3px; display: block; }
+.piece { border-top: 2px solid var(--ink); padding-top: 10px; margin-top: 20px; }
+.piece h3 { font-size: 20px; margin: 0; font-weight: 800; }
+.piece .opts { display: flex; gap: 14px; font-size: 14px; align-items: center; margin: 2px 0 6px; min-height: 32px; }
+.piece .opts button { text-decoration: underline; font: 600 14px Hanken; min-height: 32px; }
+.piece .opts input { width: 18px; height: 18px; vertical-align: -4px; accent-color: var(--ink); }
+.r { display: grid; grid-template-columns: 62px minmax(0, 1fr) 34px; gap: 8px; width: 100%; text-align: left; font: 400 15.5px/1.35 Hanken; padding: 7px 6px; border-radius: 8px; }
+.r b { font-weight: 700; } .r b:last-child { text-align: right; }
+.r:hover { background: #f1eafd; } .r[aria-current=true] { background: #ffd9cd; } .r.done { color: #75678f; }
+.swap { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; padding: 6px 6px 2px; }
+.swap i { width: 16px; height: 16px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px #0003; }
+.note { font-size: 14.5px; margin: 6px; }
+ol { padding-left: 22px; } li { margin: 6px 0; }
+#small { font-size: 14.5px; margin-top: 22px; border-top: 2px solid var(--ink); padding-top: 12px; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+#printed { display: none; }
+@media (max-width: 1120px) { main { grid-template-columns: 300px minmax(0, 1fr) 320px; } h1 { font-size: 31px; } }
+@media (max-width: 940px) {
+  main { display: block; height: auto; min-height: 0; } #draw { padding: 18px 16px 8px; max-width: 520px; margin: auto; } #stage { height: 72vh; min-height: 420px; position: sticky; top: 0; z-index: 0; } #pattern { overflow: visible; position: relative; z-index: 1; border-radius: 20px 20px 0 0; }
+  body.follow #stage { height: 56vh; min-height: 360px; }
+}
+@media print {
+  @page { margin: 14mm; } body { background: #fff; color: #000; font-size: 11pt; } main { display: none; } #printed { display: block; }
+  #printed h1 { font-size: 26pt; } #printed .pics { display: flex; gap: 8mm; align-items: flex-end; margin: 6mm 0; } #printed img { height: 62mm; } #printed h2 { font: 800 14pt Grand; margin: 6mm 0 1mm; border-top: 1.5pt solid #000; padding-top: 2mm; break-after: avoid; }
+  #printed table { border-collapse: collapse; width: 100%; } #printed td { padding: .9mm 2mm .9mm 0; vertical-align: top; } #printed td:first-child { width: 24mm; font-weight: 700; } #printed td:nth-child(3) { width: 12mm; text-align: right; font-weight: 700; } #printed td:last-child { width: 8mm; } #printed td:last-child::after { content: ''; display: block; width: 3.4mm; height: 3.4mm; border: 1pt solid #000; margin: .6mm 0 0 auto; } #printed tr { break-inside: avoid; } #printed tr.sw td { font-weight: 700; } #printed tr.sw td:last-child::after { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section id="draw">
+    <h1>Hook, Line and Critter</h1>
+    <p>Draw a creature. Get the crochet pattern to make it.</p>
+    <div id="page"><canvas id="sheet2d" width="640" height="640" aria-label="Drawing paper"></canvas></div>
+    <div class="row" id="tools">
+      <button class="tool" id="tPen" aria-pressed="true">Pencil</button><button class="tool" id="tCrayon" aria-pressed="false">Crayon</button><button class="tool" id="tFill" aria-pressed="false">Fill</button><button class="tool" id="tRub" aria-pressed="false">Rubber</button>
+    </div>
+    <div id="yarns" role="group" aria-label="Yarn colours"></div>
+    <div class="row"><button class="tool" id="bUndo">Undo</button><button class="tool" id="bClear">Clear</button><button class="tool" id="bPhoto">Use a photo</button><input type="file" id="fPhoto" accept="image/*" hidden></div>
+    <div id="samples"><span>Or try</span></div>
+  </section>
+  <section id="stage">
+    <canvas id="toy" aria-label="The finished toy in 3D. Drag to turn it."></canvas>
+    <div id="say" role="status"></div>
+    <div id="bar"><button class="btn hot" id="bMake">Watch it being made</button><button class="btn light" id="bStart">Start crocheting</button>
+      <div id="now" hidden><div class="row"><span id="nowWhere"></span><button id="bWhole" style="text-decoration:underline;min-height:32px">Whole toy</button></div><div class="big" id="nowText"></div><div class="row"><button class="btn light" id="bBack" style="background:#eee6fc">Back</button><span id="nowCount"></span><button class="btn hot" id="bNext">Next round</button></div></div>
+    </div>
+  </section>
+  <section id="pattern">
+    <input id="title" value="My critter" aria-label="Name of your toy" maxlength="40">
+    <p id="facts"></p>
+    <div class="row"><button class="btn" id="bPrint">Print pattern</button><button class="btn light" id="bCopy" style="background:#eee6fc">Copy as text</button></div>
+    <div class="set">
+      <label>Finished height<select id="sHeight"><option value="100">10 cm (4 in)</option><option value="140">14 cm (5½ in)</option><option value="180" selected>18 cm (7 in)</option><option value="240">24 cm (9½ in)</option><option value="320">32 cm (12½ in)</option></select></label>
+      <label>Yarn thickness<select id="sYarn"><option value="dk">DK (3)</option><option value="worsted" selected>Worsted, aran (4)</option><option value="chunky">Chunky (5)</option></select></label>
+      <label>Uncoloured parts<select id="sMain"></select></label>
+      <label>Terms<select id="sTerms"><option value="us">US (sc)</option><option value="uk">UK (dc)</option></select></label>
+      <label>Uneven pairs<select id="sPairs"><option value="1">Match them up</option><option value="0">Keep them wonky</option></select></label>
+    </div>
+    <div id="pieces"></div>
+    <div class="piece"><h3>Face and sewing up</h3><ol id="finish"></ol></div>
+    <div id="small">
+      <p><b>Nobody has crocheted one of these yet.</b> The stitch counts are checked by computer every time, but the toy is only simulated. If you make one, please <a href="https://github.com/AyazAI/hook-line-and-critter/issues">send a photo</a>, even if it goes wrong.</p>
+      <p>Your toy’s size depends on how tightly you crochet. For a child under three, sew the eyes on with yarn, because plastic eyes can come off.</p>
+      <p>There is no AI here, only geometry. Your drawing stays on your device. <a href="https://github.com/AyazAI/hook-line-and-critter">Code on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+<div id="printed"></div>
+<script>
+/*PAGE*/
+</script>
+</body>
+</html>

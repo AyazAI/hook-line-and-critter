@@ -1,0 +1,16 @@
+{
+  "name": "hook-line-and-critter",
+  "version": "1.0.0",
+  "description": "Turns a drawing into a crochet pattern for a stuffed toy, round by round, and shows the toy in 3D.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node test/pattern.test.js && node test/physics.test.js",
+    "test:page": "node test/page.test.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "three": "^0.170.0"
+  }
+}
